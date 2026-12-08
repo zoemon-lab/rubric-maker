@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<title>ルーブリックメーカー｜ルーブリックを作って、そのまま名簿で評価</title>
+<meta name="description" content="レポート・説明・発表・作品などのルーブリックを型から作り、生徒用（自己評価らん付き）を印刷。名簿でタップして評価すると、合計点と観点別のABCが出てCSVで書き出せる先生のアプリ。データは端末の中だけ。">
+<meta name="theme-color" content="#5468ff">
+<meta property="og:title" content="ルーブリックメーカー｜ルーブリックを作って、そのまま名簿で評価">
+<meta property="og:type" content="website">
+<meta property="og:description" content="レポート・説明・発表・作品などのルーブリックを型から作り、生徒用（自己評価らん付き）を印刷。名簿でタップして評価すると、合計点と観点別のABCが出てCSVで書き出せる先生のアプリ。データは端末の中だけ。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ルーブリックメーカー">
+<style id="pagecss">@page{size:A4 portrait;margin:10mm}</style>
+<style>
+:root{--a:#5468ff}
+:root{
+  --bg:#f4f6f8; --card:#fff; --text:#1f2a30; --muted:#67757d; --line:#e0e6ea; --line2:#bccad2;
+  --a3:color-mix(in srgb,var(--a) 13%,#fff); --a2:color-mix(in srgb,var(--a) 78%,#000);
+  --r:#e0453a; --b:#2f6fd6; --o:#f08a24; --g:#22a06b;
+  --shadow:0 6px 24px rgba(20,40,60,.08); --rad:18px;
+  --font:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans","Zen Maru Gothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1417;--card:#181f23;--text:#e5ecef;--muted:#98a6ad;--line:#2a3439;--line2:#45535a;
+    --a3:color-mix(in srgb,var(--a) 22%,#181f23);--a2:color-mix(in srgb,var(--a) 60%,#fff);--shadow:0 6px 24px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:10px 14px calc(60px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;cursor:pointer}
+.logo .ic{width:40px;height:40px;border-radius:12px;background:var(--a);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;flex:none;font-family:"Hiragino Sans",sans-serif}
+.logo small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+nav.tabs button{flex:none;padding:9px 15px;border-radius:999px;font-weight:800;background:var(--card);border:2px solid var(--line);color:var(--muted)}
+nav.tabs button.on{background:var(--a);border-color:var(--a);color:#fff}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--shadow);padding:16px 18px;margin:0 0 14px;border:1px solid var(--line)}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.card h2 .sub{font-size:12.5px;color:var(--muted);font-weight:700}
+.card h2 .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.card h3{font-size:15px;margin:14px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}.b{font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lbl{font-weight:800;font-size:13.5px;margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:999px;font-weight:800;background:var(--a3);color:var(--a2);white-space:nowrap;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.main{background:var(--a);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--a) 30%,transparent)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--text)}
+.btn.sm{padding:6px 12px;font-size:13.5px}
+.btn.warn{background:var(--r);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:var(--bg);font-size:14px;font-weight:800;border:2px solid var(--line);white-space:nowrap}
+.chip.on{background:var(--a);border-color:var(--a);color:#fff}
+.chip.sm{padding:3px 9px;font-size:12.5px}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap;border:1px solid var(--line)}
+.seg button{padding:6px 11px;border-radius:9px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--a2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.inp{border:2px solid var(--line);border-radius:11px;padding:7px 10px;background:var(--card);min-width:0}
+.inp:focus{outline:none;border-color:var(--a)}
+.w100{width:100%}.w4{width:4.5em}.w6{width:6.5em}.w9{width:9.5em}.w12{width:13em}.w16{width:17em}
+input[type=date].inp{width:10.2em;padding:6px 6px}
+input[type=time].inp{width:7em;padding:6px 6px}
+textarea.inp{width:100%;min-height:110px;resize:vertical;line-height:1.6}
+.fld{display:block;margin:0 0 10px}
+.fld>span{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.ck{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.ck input{width:18px;height:18px;accent-color:var(--a)}
+.xbtn{width:30px;height:30px;border-radius:50%;color:var(--muted);font-weight:900;flex:none}
+.xbtn:hover{background:#ffe3e7;color:var(--r)}
+.note{background:var(--a3);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+.warnbox{background:#fff3e0;color:#8a4b00;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+@media (prefers-color-scheme:dark){.warnbox{background:#3a2a12;color:#ffcf8a}}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.badge.on{background:var(--a3);color:var(--a2);border-color:transparent}
+.tblw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.t th,.t td{border:1px solid var(--line);padding:5px 8px;font-size:14px;vertical-align:middle}
+.t th{background:var(--bg);font-size:13px;text-align:left}
+.t td.n,.t th.n{text-align:center}
+.t input.inp{padding:4px 6px;border-radius:8px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);font-weight:700}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+.stat>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:800}
+footer{margin-top:20px;text-align:center}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg-h{padding:14px 18px;font-weight:900;font-size:17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.dlg-b{padding:14px 18px;max-height:70vh;overflow:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#1f2a30;color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;transition:transform .25s;z-index:99;display:flex;gap:10px;align-items:center;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+#toast button{color:#9ee7ff;font-weight:900}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,dialog,#toast{display:none!important}
+  #print{display:block;color:#000;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+}
+@media (max-width:560px){.card{padding:14px 12px}.logo{font-size:19px}}
+
+/* ===== このアプリ ===== */
+.rt{border-collapse:collapse;width:100%;background:var(--card)}
+.rt th,.rt td{border:1px solid var(--line2);padding:4px;vertical-align:top;font-size:13.5px}
+.rt th{background:var(--bg)}
+.rt td textarea,.rt th input,.rt td input,.rt td select{width:100%;border:1px solid transparent;border-radius:7px;background:transparent;padding:4px 6px;resize:vertical;line-height:1.5}
+.rt td textarea{min-height:64px}
+.rt td textarea:focus,.rt th input:focus,.rt td input:focus{border-color:var(--a);outline:none;background:var(--card)}
+.rt th input{font-weight:900;text-align:center}
+.rt td.cn{width:15em;background:var(--bg)}
+.rt td.cn input.b{font-weight:900}
+.sc{border-collapse:collapse;background:var(--card);width:100%}
+.sc th,.sc td{border:1px solid var(--line);padding:3px 5px;font-size:13.5px;text-align:center;white-space:nowrap}
+.sc th{background:var(--bg);font-size:12.5px;position:sticky;top:0;z-index:1}
+.sc td.nm{text-align:left;font-weight:800;position:sticky;left:0;background:var(--card)}
+.lv{display:inline-flex;gap:2px}
+.lv button{min-width:30px;height:30px;border-radius:8px;font-weight:900;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.lv button.on{background:var(--a);color:#fff;border-color:var(--a)}
+.lv button.on.l1{background:#22a06b;border-color:#22a06b}.lv button.on.l2{background:#3a7bd5;border-color:#3a7bd5}.lv button.on.l3{background:#f08a24;border-color:#f08a24}.lv button.on.l4{background:#e0453a;border-color:#e0453a}
+.sc td.tot{font-weight:900;font-size:15px}
+.sc td input.cm{width:12em;border:1px solid var(--line);border-radius:7px;padding:3px 6px;background:transparent}
+.dist{display:flex;gap:10px;flex-wrap:wrap}
+.dist>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:170px}
+.dist .bars{display:flex;gap:3px;align-items:flex-end;height:50px;margin-top:6px}
+.dist .bars i{flex:1;background:var(--a);border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.dist .bars i span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:11px;font-style:normal;font-weight:800}
+.dist .lab{display:flex;gap:3px}.dist .lab span{flex:1;text-align:center;font-size:11px;font-weight:800;color:var(--muted)}
+#print table{border-collapse:collapse;width:100%;font-size:10pt}
+#print th,#print td{border:1px solid #444;padding:5px 6px;vertical-align:top}
+#print th{background:#eee}
+#print h1{font-size:15pt;margin:0 0 2mm}
+#print .ind{page-break-inside:avoid;margin-bottom:8mm}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" id="logo"><div class="ic">評</div><div>ルーブリックメーカー<small>作って配って、名簿で評価</small></div></div>
+    <div class="hdr-r" id="hdrR"></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+  <footer class="small muted">データはこの端末（ブラウザ）の中だけに保存され、どこにも送信されません。ときどき「バックアップ」から書き出しを。</footer>
+</div>
+<div id="print"></div>
+<dialog id="dlg"></dialog>
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn" class="hide"></button></div>
+<script>
+'use strict';
+/* ===== 共通の道具（_app-shell/base.js から入れたもの） ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const pad2=n=>String(n).padStart(2,'0');
+const WD='日月火水木金土';
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const jpD=s=>{if(!s)return '';const d=parseD(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+let toastT;
+function toast(msg,btn,fn){const t=$('#toast');$('#toastMsg').textContent=msg;const b=$('#toastBtn');
+  if(btn){b.textContent=btn;b.classList.remove('hide');b.onclick=()=>{t.classList.remove('on');fn&&fn()}}else b.classList.add('hide');
+  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),btn?6000:2200)}
+function download(name,text,type='application/json'){const blob=text instanceof Blob?text:new Blob([text],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function downloadCSV(name,rows){download(name,'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv')}
+function pickFile(accept){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept||'';
+  i.onchange=()=>{const f=i.files[0];if(!f)return res(null);const r=new FileReader();r.onload=()=>res({name:f.name,text:r.result});r.readAsText(f)};i.click()})}
+/* ダイアログ：html を出して、ボタンの data-v を返す */
+function dialogOpen(title,body,buttons=[['閉じる','ghost','close']],onOpen){
+  return new Promise(res=>{const d=$('#dlg');
+    d.innerHTML=`<div class="dlg-h">${title}</div><div class="dlg-b">${body}</div><div class="dlg-f">${buttons.map(([t,c,v])=>`<button class="btn ${c}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    d.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.parentElement.classList.contains('dlg-f')){const v=b.dataset.v;const data={};$$('[name]',d).forEach(el=>data[el.name]=el.type==='checkbox'?el.checked:el.value);d.close();res({v,data})}};
+    d.oncancel=()=>res({v:'close',data:{}});
+    d.showModal();onOpen&&onOpen(d)})}
+async function confirmBox(msg,ok='OK',cls='main'){const r=await dialogOpen('確認',`<div style="white-space:pre-wrap;font-weight:700">${esc(msg)}</div>`,[['やめる','ghost','no'],[ok,cls,'yes']]);return r.v==='yes'}
+/* 印刷：#print に html を入れて印刷 */
+function printHTML(html,page='A4 portrait',margin='10mm'){
+  $('#print').innerHTML=html;let st=$('#pagecss');if(!st){st=document.createElement('style');st.id='pagecss';document.head.appendChild(st)}
+  st.textContent=`@page{size:${page};margin:${margin}}`;setTimeout(()=>window.print(),80)}
+/* 名簿の貼り付けを1行1人に（番号・タブ・カンマ区切りでもOK） */
+function parseRoster(text){return String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+  const cells=l.split(/\t|,|，/).map(s=>s.trim()).filter(Boolean);let no='',name=cells[0]||'';
+  if(cells.length>=2&&/^\d+$/.test(cells[0])){no=cells[0];name=cells[1]}else{const m=l.match(/^(\d+)[\s.．、:：]+(.+)$/);if(m){no=m[1];name=m[2].trim()}}
+  return {no:no||String(i+1),name}}).filter(r=>r.name)}
+function registerSW(){if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* ===== このアプリ ===== */
+const KEY='rubric-maker.v1';
+const TODAY=()=>ymd(new Date());
+const KAN=['知識・技能','思考・判断・表現','主体的に学習に取り組む態度'];
+const TPL={
+  '数学の説明・証明':{levels:['A　十分満足','B　おおむね満足','C　努力を要する'],crit:[
+    ['根拠を示している','思考・判断・表現',['使った性質・定理を正しく示し、すべての式変形・主張に根拠がある','主な根拠は示しているが、一部に根拠がぬけている','根拠がほとんど書かれていない']],
+    ['筋道を立てて説明している','思考・判断・表現',['仮定から結論まで、順序よく論理的につながっている','結論までたどり着いているが、順序に一部飛びがある','手順がつながっておらず、結論までたどり着いていない']],
+    ['用語・記号を正しく使う','知識・技能',['用語・記号・図を正確に使い、読み手にわかりやすい','おおむね正しく使えているが、一部にあいまいさがある','用語・記号の使い方に誤りが多い']]]},
+  'レポート・課題':{levels:['A','B','C'],crit:[
+    ['課題をとらえる','思考・判断・表現',['課題を自分のことばで説明し、調べる観点を自分で立てている','課題をとらえ、示された観点で調べている','課題が何かがはっきりしていない']],
+    ['調べ・まとめる','知識・技能',['複数の資料から正確にまとめ、出典を示している','資料から必要なことをまとめている','資料の内容をうつしただけになっている']],
+    ['考えを書く','思考・判断・表現',['根拠をもとに自分の考えを述べ、ほかの考えとも比べている','根拠をもとに自分の考えを述べている','感想にとどまり、根拠がない']],
+    ['ふりかえり・次への見通し','主体的に学習に取り組む態度',['学び方をふりかえり、次にどう生かすかを具体的に書いている','わかったこと・わからなかったことを書いている','ふりかえりがない']]]},
+  '発表・プレゼン':{levels:['A','B','C'],crit:[
+    ['内容','思考・判断・表現',['ねらいがはっきりし、根拠や例を使って説得力がある','ねらいは伝わるが、根拠や例が少ない','何を伝えたいのかがわかりにくい']],
+    ['資料','知識・技能',['見やすく、要点がしぼられ、図表を効果的に使っている','おおむね見やすいが、文字が多いなど工夫の余地がある','見にくく、話とつながっていない']],
+    ['話し方','思考・判断・表現',['聞き手を見て、声の大きさ・速さ・間を工夫している','聞こえる声ではっきり話している','原稿を読むだけで聞き手に届いていない']],
+    ['質問への対応','主体的に学習に取り組む態度',['質問の意図をとらえ、根拠をもって答えている','質問に答えようとしている','質問に答えられない']]]},
+  '話し合い・グループ活動':{levels:['A','B','C'],crit:[
+    ['自分の考えを出す','主体的に学習に取り組む態度',['根拠を添えて考えを伝え、話し合いを前に進めている','自分の考えを伝えている','考えを伝えていない']],
+    ['ほかの考えを生かす','思考・判断・表現',['ほかの人の考えを聞いて比べ、よりよい考えにまとめている','ほかの人の考えを聞いている','ほかの人の考えを取り入れていない']],
+    ['役割を果たす','主体的に学習に取り組む態度',['自分の役割を果たし、ほかの人の手助けもしている','自分の役割を果たしている','役割を果たしていない']]]},
+  '作品・制作':{levels:['A','B','C'],crit:[
+    ['構想・アイデア','思考・判断・表現',['目的に合わせて独自のアイデアを工夫している','目的に合ったアイデアを考えている','目的とアイデアが合っていない']],
+    ['技能・仕上がり','知識・技能',['道具・技法を適切に使い、ていねいに仕上げている','おおむね正しく使い、仕上げている','仕上がっていない部分が多い']],
+    ['粘り強さ・改善','主体的に学習に取り組む態度',['うまくいかない所を自分で見つけて何度も改善している','助言を受けて改善している','改善しようとしていない']]]}
+};
+function fromTpl(name){const t=TPL[name];const n=t.levels.length;return {id:uid(),title:name+'のルーブリック',task:'',levels:t.levels.map((x,i)=>({name:x,pt:n-i})),
+  crit:t.crit.map(([nm,k,d])=>({id:uid(),name:nm,kan:k,w:1,desc:d.slice()})),roster:[],scores:{},notes:{},self:true,updated:TODAY()}}
+function defaults(){const r=fromTpl('数学の説明・証明');return {v:1,rubrics:[r],cur:r.id,tab:'make'}}
+let S=defaults();
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S={...defaults(),...j}}catch(e){}}
+function save(){try{const r=R();if(r)r.updated=TODAY();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存できませんでした')}}
+const R=()=>S.rubrics.find(r=>r.id===S.cur)||S.rubrics[0];
+const lvName=(r,i)=>String(r.levels[i]?.name||'').split(/[\s　]/)[0];
+const maxPt=r=>sum(r.crit.map(c=>(+c.w||1)*Math.max(...r.levels.map(l=>+l.pt||0))));
+function total(r,sid){const sc=r.scores[sid]||{};let t=0,done=0;r.crit.forEach(c=>{const i=sc[c.id];if(i!=null){t+=(+c.w||1)*(+r.levels[i].pt||0);done++}});return {t,done}}
+/* 観点ごとのABC：その観点の規準の平均レベルを丸める */
+function kanResult(r,sid,k){const cs=r.crit.filter(c=>c.kan===k);const sc=r.scores[sid]||{};const v=cs.map(c=>sc[c.id]).filter(x=>x!=null);if(!cs.length||v.length<cs.length)return '';
+  const avg=sum(v.map((x,i)=>x*(+cs[i].w||1)))/sum(cs.filter(c=>sc[c.id]!=null).map(c=>+c.w||1));return lvName(r,Math.ceil(avg-0.5-1e-9))}
+
+/* ===== 画面 ===== */
+const TABS=[['make','① ルーブリックを作る'],['give','② 生徒に配る'],['score','③ 名簿で評価'],['list','ルーブリック一覧']];
+function render(){$('#tabs').innerHTML=TABS.map(([k,x])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${x}</button>`).join('');
+  $('#hdrR').innerHTML=`<span class="badge on">${esc(R().title)}</span>`;$('#main').innerHTML=({make:vMake,give:vGive,score:vScore,list:vList}[S.tab])()}
+function vMake(){const r=R();return `<div class="card"><div class="row"><label class="fld" style="flex:1"><span>題名</span><input class="inp w100 b" data-rset="title" value="${esc(r.title)}"></label></div>
+  <label class="fld"><span>課題・めあて（生徒用に表示）</span><textarea class="inp" style="min-height:56px" data-rset="task" placeholder="例：一次関数を使って、身のまわりの問題を解決し、その方法を説明しよう">${esc(r.task)}</textarea></label></div>
+  <div class="card"><h2>ルーブリック<span class="r"><button class="btn sm" data-act="addLv">＋ 段階</button>${r.levels.length>2?'<button class="btn sm ghost" data-act="delLv">− 段階</button>':''}<button class="btn sm main" data-act="addCrit">＋ 規準</button></span></h2>
+  <div class="tblw"><table class="rt"><thead><tr><th style="width:15em">評価規準（観点・重み）</th>${r.levels.map((l,i)=>`<th><input data-lv="${i}" data-k="name" value="${esc(l.name)}"><div class="small muted">点数 <input type="number" data-lv="${i}" data-k="pt" value="${l.pt}" style="width:4em;display:inline-block"></div></th>`).join('')}</tr></thead><tbody>
+  ${r.crit.map((c,ci)=>`<tr><td class="cn"><input class="b" data-c="${c.id}" data-k="name" value="${esc(c.name)}"><select data-c="${c.id}" data-k="kan">${KAN.map(k=>`<option ${c.kan===k?'selected':''}>${k}</option>`).join('')}</select>
+      <div class="row small" style="gap:4px;margin-top:2px">重み <input type="number" min="1" max="5" data-c="${c.id}" data-k="w" value="${c.w}" style="width:3.5em"><button class="xbtn" data-act="upCrit" data-c="${c.id}" title="上へ">↑</button><button class="xbtn" data-act="delCrit" data-c="${c.id}">×</button></div></td>
+    ${r.levels.map((l,i)=>`<td><textarea data-c="${c.id}" data-d="${i}">${esc(c.desc[i]||'')}</textarea></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="small muted">満点 ${maxPt(r)} 点。重み2の規準は点数が2倍になります。観点ごとのABCは、その観点の規準の平均の段階で出します（ちょうど半分のときは上の段階。最後は先生が判断してください）。</p></div>`}
+function vGive(){const r=R();return `<div class="card"><h2>生徒に配る<span class="r"><button class="btn main" data-act="printStu">印刷（生徒用）</button></span></h2>
+  <label class="ck"><input type="checkbox" data-rset="self" ${r.self?'checked':''}>自己評価のらんをつける</label>
+  <div class="note" style="margin-top:10px">課題に取りかかる前に配ると、生徒が「何ができればAか」を見通して取り組めます。自己評価のらんは、提出前のふりかえりに。</div>
+  <div class="tblw">${stuTable(r,true)}</div></div>`}
+function stuTable(r,screen){return `<table class="${screen?'rt':''}"><tr><th>評価のポイント</th>${r.levels.map(l=>`<th>${esc(l.name)}</th>`).join('')}${r.self?'<th style="width:4.5em">自己評価</th>':''}</tr>
+  ${r.crit.map(c=>`<tr><th style="text-align:left">${esc(c.name)}<div style="font-weight:400;font-size:.8em">${esc(c.kan)}</div></th>${r.levels.map((l,i)=>`<td>${esc(c.desc[i]||'')}</td>`).join('')}${r.self?'<td></td>':''}</tr>`).join('')}</table>`}
+function vScore(){const r=R();if(!r.roster.length)return `<div class="card"><h2>名簿</h2><div class="empty">名簿を貼り付けると、タップで評価できます</div><div class="row" style="justify-content:center"><button class="btn main" data-act="roster">名簿を貼り付け</button></div></div>`;
+  const done=r.roster.filter(s=>total(r,s.id).done===r.crit.length).length;const kans=KAN.filter(k=>r.crit.some(c=>c.kan===k));
+  return `<div class="card"><h2>名簿で評価<span class="sub">${done} / ${r.roster.length} 人 評価済み</span><span class="r"><button class="btn sm" data-act="roster">名簿</button><button class="btn sm" data-act="printInd">個人票を印刷</button><button class="btn sm ghost" data-act="csv">CSV（成績まとめ用）</button></span></h2>
+  <div class="tblw"><table class="sc"><thead><tr><th>名前</th>${r.crit.map(c=>`<th title="${esc(c.kan)}">${esc(c.name)}${+c.w>1?` ×${c.w}`:''}</th>`).join('')}<th>合計<br><span class="small">/${maxPt(r)}</span></th>${kans.map(k=>`<th>${k.slice(0,2)}</th>`).join('')}<th>コメント</th></tr></thead><tbody>
+  ${r.roster.map(s=>{const sc=r.scores[s.id]||{};const t=total(r,s.id);return `<tr><td class="nm"><span class="muted small">${esc(s.no)}</span> ${esc(s.name)}</td>
+    ${r.crit.map(c=>`<td><span class="lv">${r.levels.map((l,i)=>`<button class="${sc[c.id]===i?'on l'+(i+1):''}" data-act="set" data-s="${s.id}" data-c="${c.id}" data-i="${i}">${esc(lvName(r,i))}</button>`).join('')}</span></td>`).join('')}
+    <td class="tot">${t.done?t.t:''}</td>${kans.map(k=>`<td class="b">${kanResult(r,s.id,k)}</td>`).join('')}<td><input class="cm" data-note="${s.id}" value="${esc(r.notes[s.id]||'')}"></td></tr>`}).join('')}</tbody></table></div></div>
+  <div class="card"><h2>分布</h2><div class="dist">${r.crit.map(c=>{const cnt=r.levels.map((_,i)=>r.roster.filter(s=>(r.scores[s.id]||{})[c.id]===i).length);const mx=Math.max(1,...cnt);
+    return `<div><b class="small">${esc(c.name)}</b><div class="bars">${cnt.map((n,i)=>`<i style="height:${n/mx*100}%;background:${['#22a06b','#3a7bd5','#f08a24','#e0453a'][i]||'var(--a)'}"><span>${n}</span></i>`).join('')}</div><div class="lab">${r.levels.map((_,i)=>`<span>${esc(lvName(r,i))}</span>`).join('')}</div></div>`}).join('')}</div>
+  <p class="small muted">Cが多い規準は、指導の手だてを見直すきっかけに。</p></div>`}
+function vList(){return `<div class="card"><h2>型から作る</h2><div class="chips">${Object.keys(TPL).map(k=>`<button class="chip" data-act="newTpl" data-k="${k}">＋ ${k}</button>`).join('')}<button class="chip" data-act="newBlank">＋ 空のルーブリック</button></div></div>
+  <div class="card"><h2>ルーブリック一覧</h2>${S.rubrics.map(r=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><b style="flex:1;cursor:pointer" data-act="open" data-r="${r.id}">${r===R()?'▶ ':''}${esc(r.title)}</b><span class="small muted">${r.crit.length} 規準・${r.roster.length} 人・${jpD(r.updated)}</span><button class="btn sm ghost" data-act="dup" data-r="${r.id}">複製（評価は空に）</button><button class="xbtn" data-act="del" data-r="${r.id}">×</button></div>`).join('')}</div>
+  <div class="card"><h2>バックアップ</h2><div class="row"><button class="btn main" data-act="export">書き出す</button><button class="btn" data-act="import">読み込む</button></div></div>`}
+
+/* ===== 操作 ===== */
+const crit=id=>R().crit.find(c=>c.id===id);
+const ACT={
+  addLv(){const r=R();r.levels.push({name:String.fromCharCode(65+r.levels.length),pt:0});r.levels.forEach((l,i)=>l.pt=r.levels.length-i);r.crit.forEach(c=>c.desc.push(''));save();render()},
+  delLv(){const r=R();r.levels.pop();r.levels.forEach((l,i)=>l.pt=r.levels.length-i);r.crit.forEach(c=>c.desc.pop());Object.values(r.scores).forEach(sc=>Object.keys(sc).forEach(k=>{if(sc[k]>=r.levels.length)delete sc[k]}));save();render()},
+  addCrit(){const r=R();r.crit.push({id:uid(),name:'新しい規準',kan:KAN[1],w:1,desc:r.levels.map(()=>'')});save();render()},
+  delCrit(e){const r=R();r.crit=r.crit.filter(c=>c.id!==e.dataset.c);save();render()},
+  upCrit(e){const a=R().crit;const i=a.findIndex(c=>c.id===e.dataset.c);if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];save();render()}},
+  set(e){const r=R();const sc=r.scores[e.dataset.s]=r.scores[e.dataset.s]||{};const i=+e.dataset.i;if(sc[e.dataset.c]===i)delete sc[e.dataset.c];else sc[e.dataset.c]=i;save();const y=window.scrollY;const tw=$('.sc')?.parentElement;const x=tw?tw.scrollLeft:0;render();window.scrollTo(0,y);if($('.sc'))$('.sc').parentElement.scrollLeft=x},
+  async roster(){const r=R();const res=await dialogOpen('名簿',`<p class="small">1行に1人。同じ名前の人の評価は引きつがれます。</p><textarea class="inp" name="t" style="min-height:240px">${esc(r.roster.map(s=>s.no+'\t'+s.name).join('\n'))}</textarea>`,[['やめる','ghost','no'],['保存','main','ok']]);
+    if(res.v!=='ok')return;r.roster=parseRoster(res.data.t).map(x=>{const o=r.roster.find(s=>s.name===x.name);return {id:o?o.id:uid(),...x}});save();render()},
+  printStu(){const r=R();printHTML(`<h1>${esc(r.title)}</h1>${r.task?`<div style="margin:0 0 3mm;padding:2mm 3mm;border:1px solid #444">${esc(r.task)}</div>`:''}<div style="margin:0 0 3mm">　　年　　組　　番　名前（　　　　　　　　　　　）</div>${stuTable(r,false)}`,'A4 landscape','10mm')},
+  printInd(){const r=R();const kans=KAN.filter(k=>r.crit.some(c=>c.kan===k));printHTML(r.roster.map(s=>{const sc=r.scores[s.id]||{};const t=total(r,s.id);return `<div class="ind"><h1>${esc(r.title)}　${esc(s.no)} ${esc(s.name)}</h1><table><tr><th>評価のポイント</th>${r.levels.map(l=>`<th>${esc(l.name)}</th>`).join('')}</tr>${r.crit.map(c=>`<tr><th style="text-align:left">${esc(c.name)}</th>${r.levels.map((l,i)=>`<td style="${sc[c.id]===i?'background:#ffe9a8;font-weight:700;outline:2px solid #333':''}">${esc(c.desc[i]||'')}</td>`).join('')}</tr>`).join('')}</table>
+    <div style="margin-top:2mm">合計 ${t.t} / ${maxPt(r)} 点　${kans.map(k=>`${k}：${kanResult(r,s.id,k)||'-'}`).join('　')}</div>${r.notes[s.id]?`<div style="margin-top:2mm;border:1px solid #444;padding:2mm">先生から：${esc(r.notes[s.id])}</div>`:''}</div>`}).join(''),'A4 landscape','10mm')},
+  csv(){const r=R();const kans=KAN.filter(k=>r.crit.some(c=>c.kan===k));downloadCSV(`${r.title}_評価.csv`,[['番号','名前',...r.crit.map(c=>c.name),'合計',...kans,'コメント'],...r.roster.map(s=>{const sc=r.scores[s.id]||{};return [s.no,s.name,...r.crit.map(c=>sc[c.id]!=null?lvName(r,sc[c.id]):''),total(r,s.id).t,...kans.map(k=>kanResult(r,s.id,k)),r.notes[s.id]||'']})])},
+  newTpl(e){const r=fromTpl(e.dataset.k);S.rubrics.push(r);S.cur=r.id;S.tab='make';save();render()},
+  newBlank(){const r={id:uid(),title:'新しいルーブリック',task:'',levels:[{name:'A',pt:3},{name:'B',pt:2},{name:'C',pt:1}],crit:[{id:uid(),name:'',kan:KAN[1],w:1,desc:['','','']}],roster:[],scores:{},notes:{},self:true,updated:TODAY()};S.rubrics.push(r);S.cur=r.id;S.tab='make';save();render()},
+  open(e){S.cur=e.dataset.r;S.tab='make';save();render()},
+  dup(e){const r=clone(S.rubrics.find(x=>x.id===e.dataset.r));r.id=uid();r.title+='（コピー）';r.scores={};r.notes={};S.rubrics.push(r);S.cur=r.id;save();render()},
+  async del(e){if(S.rubrics.length<=1)return toast('最後の1つは消せません');if(await confirmBox('このルーブリックと評価を消しますか？','消す','warn')){S.rubrics=S.rubrics.filter(r=>r.id!==e.dataset.r);S.cur=S.rubrics[0].id;save();render()}},
+  export(){download(`ルーブリックメーカー_${TODAY()}.json`,JSON.stringify(S))},
+  async import(){const f=await pickFile('.json');if(!f)return;try{const j=JSON.parse(f.text);if(j.v!==1||!j.rubrics)throw 0;if(await confirmBox('今のデータを置きかえますか？','置きかえる')){S={...defaults(),...j};save();render()}}catch(e){toast('読み込めません')}}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;save();render();return}
+  const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]&&!a.closest('dialog'))ACT[a.dataset.act](a)});
+document.addEventListener('input',e=>{const el=e.target,d=el.dataset;const r=R();if(el.closest('dialog'))return;
+  if(d.rset&&el.type!=='checkbox'){r[d.rset]=el.value;if(d.rset==='title')$('#hdrR .badge').textContent=el.value}
+  else if(d.lv!=null)r.levels[+d.lv][d.k]=d.k==='pt'?+el.value||0:el.value;
+  else if(d.c&&d.d!=null)crit(d.c).desc[+d.d]=el.value;
+  else if(d.c&&d.k&&el.tagName!=='SELECT')crit(d.c)[d.k]=d.k==='w'?Math.max(1,+el.value||1):el.value;
+  else if(d.note)r.notes[d.note]=el.value;
+  else return;save()});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;const r=R();
+  if(d.rset&&el.type==='checkbox'){r[d.rset]=el.checked;save();render()}
+  else if(d.c&&d.k==='kan'){crit(d.c).kan=el.value;save()}
+  else if(d.lv!=null&&d.k==='pt'||d.k==='w')render()});
+$('#logo').onclick=()=>{S.tab='make';render()};
+load();render();registerSW();
+</script>
+</body>
+</html>
