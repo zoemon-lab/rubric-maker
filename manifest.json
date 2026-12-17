@@ -1,0 +1,27 @@
+{
+  "name": "ルーブリックメーカー｜作って配って名簿で評価",
+  "short_name": "ルーブリックメーカー",
+  "description": "レポート・説明・発表・作品などのルーブリックを型から作り、生徒用（自己評価らん付き）を印刷。名簿でタップして評価すると合計点と観点別ABCが出てCSVに。データは端末の中だけ。",
+  "id": "/rubric-maker/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#5468ff",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
